@@ -24,20 +24,12 @@ pub struct JournalDetails<T: Config> {
 }
 
 impl<T: Config> JournalDetails<T> {
-	pub fn link_status(tx_link: IdOf<T>, controller: CordAccountOf<T>) -> DispatchResult {
-		//check transaction link
-		let tx_link_details = <pallet_space::Spaces<T>>::get(tx_link)
-			.ok_or(pallet_space::Error::<T>::SpaceNotFound)?;
-		ensure!(tx_link_details.active, pallet_space::Error::<T>::SpaceNotActive);
+	pub fn journal_status(tx_link: IdOf<T>, controller: CordAccountOf<T>) -> DispatchResult {
+		let tx_journal_details = <Journals<T>>::get(tx_link).ok_or(Error::<T>::JournalNotFound)?;
+		ensure!(tx_journal_details.active, Error::<T>::JournalNotActive);
 
-		//check entity status
-		let entity_link_details = <pallet_entity::Entities<T>>::get(&tx_link_details.tx_link)
-			.ok_or(pallet_entity::Error::<T>::EntityNotFound)?;
-		ensure!(entity_link_details.active, pallet_entity::Error::<T>::EntityNotActive);
-		ensure!(
-			entity_link_details.controller == controller,
-			pallet_entity::Error::<T>::UnauthorizedOperation
-		);
+		let _space_link_status =
+			pallet_space::SpaceDetails::<T>::space_status(tx_journal_details.tx_link, controller);
 		Ok(())
 	}
 }
