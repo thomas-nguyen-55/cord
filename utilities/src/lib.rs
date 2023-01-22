@@ -18,3 +18,6 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 pub mod signature;
+
+#[cfg(any(feature = "runtime-benchmarks", feature = "mock"))]
+pub mod mock;
