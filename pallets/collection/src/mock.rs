@@ -16,6 +16,8 @@
 // You should have received a copy of the GNU General Public License
 // along with CORD. If not, see <https://www.gnu.org/licenses/>.
 
+#![allow(non_camel_case_types)]
+
 use super::*;
 use crate as pallet_collection;
 use frame_support::{derive_impl, parameter_types};
@@ -43,8 +45,18 @@ impl frame_system::Config for Test {
 	type SS58Prefix = SS58Prefix;
 }
 
+pub struct DummyRegistry;
+impl cord_uri::RegistryIdentifierCheck for DummyRegistry {
+	fn ensure_active_registry(
+		_registry_id: &Ss58Identifier,
+	) -> frame_support::dispatch::DispatchResult {
+		Ok(())
+	}
+}
+
 impl pallet_collection::Config for Test {
 	type RuntimeEvent = RuntimeEvent;
+	type Registry = DummyRegistry;
 	type WeightInfo = ();
 }
 

@@ -25,12 +25,19 @@ bitflags! {
 	#[derive(Encode, Decode, TypeInfo, MaxEncodedLen)]
 	pub struct Permissions: u32 {
 		/// Permission to add registries.
-		const REGISTRY_MANAGEMENT = 0b0000_0001;
+		const ENTRY = 0b0000_0001;
 		/// Permission to add delegates.
-		const DELEGATE_MANAGEMENT = 0b0000_0010;
+		const DELEGATE = 0b0000_0010;
 		/// Admin has all rights.
 		const ADMIN = 0b0000_0100;
 	}
+}
+
+#[derive(Encode, Decode, Clone, PartialEq, Eq, Debug, TypeInfo)]
+pub enum PermissionVariant {
+	Entry,
+	Delegate,
+	Admin,
 }
 
 impl Permissions {
@@ -44,11 +51,30 @@ impl Permissions {
 			((x >> 24) & 0xff) as u8,
 		]
 	}
+
+	/// Constructs a `Permissions` bitmask from a slice of `PermissionVariant` values.
+	pub fn from_variants(variants: &[PermissionVariant]) -> Self {
+		let mut perms = Permissions::empty();
+		for variant in variants {
+			perms |= Permissions::from(variant.clone());
+		}
+		perms
+	}
 }
 
 impl Default for Permissions {
 	fn default() -> Self {
-		Permissions::REGISTRY_MANAGEMENT
+		Permissions::ENTRY
+	}
+}
+
+impl From<PermissionVariant> for Permissions {
+	fn from(variant: PermissionVariant) -> Self {
+		match variant {
+			PermissionVariant::Entry => Permissions::ENTRY,
+			PermissionVariant::Delegate => Permissions::DELEGATE,
+			PermissionVariant::Admin => Permissions::ADMIN,
+		}
 	}
 }
 
